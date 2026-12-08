@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Diagnostics'">
+    <DefineConstants>$(DefineConstants);SCHEDULEBUREAU_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ScheduleBureau.Contracts/ScheduleBureau.Contracts.csproj" />
+    <ProjectReference Include="../ScheduleBureau.Data/ScheduleBureau.Data.csproj" />
+    <ProjectReference Include="../ScheduleBureau.Analytics/ScheduleBureau.Analytics.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../ScheduleBureau.Schedule/ScheduleBureau.Schedule.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../ScheduleBureau.Documents/ScheduleBureau.Documents.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../ScheduleBureau.Support/ScheduleBureau.Support.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinForms" Version="$(LiveChartsVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Diagnostics'">
+    <Compile Remove="Diagnostics/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\neti-color.png;Assets\neti-white.png;Assets\neti-ru-color.png;Assets\neti-ru-white.png" />
+    <InternalsVisibleTo Include="ScheduleBureau.AuthVerification" />
+  </ItemGroup>
+</Project>

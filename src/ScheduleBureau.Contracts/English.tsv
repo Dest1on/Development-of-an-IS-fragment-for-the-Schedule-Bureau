@@ -1,0 +1,298 @@
+Бюро расписаний ВУЗа	University Scheduling Bureau
+Вход в систему	Sign in
+Логин	Username
+Пароль	Password
+Войти	Sign in
+Настройка	Settings
+Настройки	Settings
+Справка	Help
+Руководство пользователя	User guide
+О программе	About
+Справочники	Directories
+Расписание	Schedule
+Документы	Documents
+Аналитика	Analytics
+Разное	Account
+Сменить пароль	Change password
+Выход	Sign out
+Смена пароля	Change password
+Текущий пароль	Current password
+Новый пароль	New password
+Повторите пароль	Repeat password
+Подтверждение	Confirm password
+Подтвердите пароль	Confirm password
+Сохранить	Save
+Отмена	Cancel
+Закрыть	Close
+Применить	Apply
+По умолчанию	Defaults
+Настройки сохранены.	Settings saved.
+Не удалось сохранить настройки.	Could not save your settings.
+Тема	Theme
+Язык интерфейса	Interface language
+Размер текста	Text size
+Светлая	Light
+Тёмная	Dark
+Русский	Russian
+English	English
+Компактный	Compact
+Обычный	Standard
+Крупный	Large
+Администратор	Administrator
+Инспектор	Inspector
+Деканат	Dean’s office
+Методист	Academic coordinator
+Декан / методист	Dean / academic coordinator
+Преподаватель	Instructor
+Преподаватели	Instructors
+В разработке	In development
+Выберите пункт меню.	Choose a menu item.
+Для продолжения смените пароль.	Change your password to continue.
+Введите текущий пароль и подтвердите новый.	Enter your current password and confirm the new one.
+Пароль изменён. Войдите с новым паролем.	Password changed. Sign in with your new password.
+Новый пароль и подтверждение не совпадают.	The new password and confirmation do not match.
+Текущий пароль не принят.	The current password is incorrect.
+Введите пароль длиной не менее 12 символов и не более 72 байт в UTF-8.	Enter at least 12 characters and no more than 72 UTF-8 bytes.
+Введите логин и пароль.	Enter your username and password.
+Проверьте логин и пароль.	Check your username and password.
+Вход недоступен. Проверьте логин и пароль.	Sign-in is unavailable. Check your username and password.
+Не удалось выполнить вход. Проверьте подключение к рабочей базе.	Sign-in failed. Check the connection to the project database.
+PostgreSQL не принял пароль соединения schedule_bureau_client. Запустите приложение заново и проверьте пароль в PowerShell.	PostgreSQL rejected the connection password for schedule_bureau_client. Restart the app and check the password in PowerShell.
+Не удалось подключиться к рабочей базе PostgreSQL. Проверьте, что сервер запущен и база доступна.	The application could not connect to the PostgreSQL database. Check that the server is running and the database is available.
+Сеанс завершён. Войдите снова.	Your session ended. Sign in again.
+Сеанс завершён. Выйдите и войдите снова.	Your session ended. Sign out and sign in again.
+Сеанс завершён. Выполните выход и войдите снова.	Your session ended. Sign out and sign in again.
+Проверка…	Checking…
+Факультеты	Faculties
+Факультет	Faculty
+Кафедры	Departments
+Кафедра	Department
+Специальности	Degree programmes
+Специальность	Degree programme
+Учебные группы	Student groups
+Учебная группа	Student group
+Группа	Group
+Группы	Groups
+Должности	Positions
+Должность	Position
+Учёные степени	Academic degrees
+Учёная степень	Academic degree
+Учёное звание	Academic title
+Учебные планы	Curricula
+Позиция плана	Curriculum entry
+Обучение групп	Group curricula
+Формы контроля дисциплин	Subject assessments
+Формы контроля	Assessment types
+Форма контроля	Assessment type
+Закрепление аудиторий	Room assignments
+Степени преподавателей	Instructor degrees
+Аудитории	Rooms
+Аудитория	Room
+Дисциплины	Subjects
+Дисциплина	Subject
+Название	Name
+Код	ID
+Шифр	Code
+Шифр группы	Group code
+Шифр аудитории	Room code
+Шифр специальности	Programme code
+Год набора	Enrollment year
+Курс	Year of study
+Семестр	Semester
+Студентов	Students
+Мест	Seats
+Назначение	Purpose
+Часы	Hours
+Фамилия	Last name
+Имя	First name
+Отчество	Middle name
+Добавить	Add
+Изменить	Edit
+Удалить	Delete
+Поиск	Search
+Обновить	Refresh
+Поиск по всем столбцам	Search all columns
+Название или код факультета	Faculty name or ID
+Название факультета	Faculty name
+Поиск факультетов	Search faculties
+Поиск по справочнику	Search directory
+Новый факультет	New faculty
+Изменить факультет	Edit faculty
+Удаление факультета	Delete faculty
+Удаление записи	Delete record
+Факультет удалён.	Faculty deleted.
+Факультет сохранён.	Faculty saved.
+Факультеты не найдены.	No faculties found.
+Новое занятие	New lesson
+Изменение занятия	Edit lesson
+Новая запись	New record
+Изменение записи	Edit record
+Добавление	Add record
+Редактирование	Edit record
+Занятия	Lessons
+Дата	Date
+Начало	Start
+Конец	End
+Вид	Type
+Вид занятия	Lesson type
+лекция	Lecture
+семинар	Seminar
+лабораторная работа	Laboratory session
+консультация	Consultation
+курсовая работа	Coursework
+курсовой проект	Course project
+Расписание занятий	Lesson schedule
+Назначения групп	Group assignments
+Назначения преподавателей	Instructor assignments
+Изменить состав	Edit participants
+Группы занятия	Lesson groups
+Преподаватели занятия	Lesson instructors
+Сохранить состав	Save participants
+Состав занятия сохранён.	Participants saved.
+Отметьте хотя бы одну группу.	Select at least one group.
+Отметьте хотя бы одного преподавателя.	Select at least one instructor.
+Отметьте хотя бы одну группу и одного преподавателя.	Select at least one group and one instructor.
+Сохранить занятие	Save lesson
+Удаление занятия	Delete lesson
+Занятие сохранено.	Lesson saved.
+Занятие удалено.	Lesson deleted.
+Учебные периоды	Academic terms
+Свободные дни	Closed days
+Причина	Reason
+Снять ограничение	Reopen date
+Календарь обновлён.	Calendar updated.
+Открыть эту дату для занятий?	Reopen this date for lessons?
+Введите причину закрытия учебного дня.	Enter a reason for closing this date.
+На эту дату уже назначены занятия. Сначала перенесите их.	Lessons are already scheduled for this date. Reschedule them first.
+Не удалось обновить календарь. Откройте список заново.	The calendar could not be updated. Reopen the list and try again.
+Первый день семестра	First day of term
+Последний день семестра	Last day of term
+Сохранить период	Save term
+Учебный период сохранён.	Academic term saved.
+Показаны сохранённые даты семестра.	Showing saved term dates.
+Для этого семестра даты ещё не заданы.	Dates for this term have not been set.
+Учебные периоды ещё не заданы. Выберите диапазон дат.	Academic terms have not been configured. Choose a date range.
+Выберите день с понедельника по субботу и интервал с 08:30, где конец позже начала.	Choose Monday through Saturday and a time after 08:30 with the end later than the start.
+Для лабораторной выберите подгруппу с одним преподавателем или целую группу с двумя.	Select one subgroup with one instructor, or one whole group with two instructors.
+Лекция и семинар длятся 95 минут. Лабораторная занимает 190 минут.	Lectures and seminars last 95 minutes. Laboratory sessions last 190 minutes.
+Подгруппы используются на лабораторных работах.	Subgroups are assigned to laboratory sessions.
+Для подгрупп в группе должно быть хотя бы два студента.	A group needs at least two students for subgroup assignments.
+Аудитория, группа или преподаватель заняты в это время.	The room, group, or instructor is booked at this time.
+В аудитории не хватает мест для выбранных групп.	This room has too few seats for the selected groups.
+В учебном календаре эта дата закрыта.	This date is closed in the academic calendar.
+Проверьте учебный период и наличие этой дисциплины и вида занятия в плане каждой группы.	Check the academic term and the subject and lesson type in each group’s curriculum.
+Для потока лекций выберите группы одного факультета.	Choose groups in the same faculty for a shared lecture.
+У группы или преподавателя будет больше шести пар за день.	The group or instructor would exceed six sessions a day.
+Проверьте дату, время и остальные поля.	Check the date, time and other fields.
+Выберите дисциплину, вид занятия и аудиторию.	Choose a subject, lesson type and room.
+Учебный год	Academic year
+Расписание группы	Group timetable
+Расписание факультета	Faculty timetable
+Расписание преподавателя	Instructor timetable
+SQL-запрос	SQL query
+Сформировать	Generate
+Выполнить	Run
+Экспорт	Export
+Сохранить результат	Save result
+Результат сохранён.	Result saved.
+Список занятий	List lessons
+По видам	By type
+По аудиториям	By room
+Таблица «расписание» · дата, начало, конец, дисциплина, вид, аудитория, группы, преподаватели	Query the расписание table using дата, начало, конец, дисциплина, вид, аудитория, группы and преподаватели
+Период	Period
+Период отчёта	Report period
+Все даты	All dates
+Текущая неделя	Current week
+Диапазон дат	Date range
+По датам	By date
+с	From
+С	From
+по	To
+Начало периода	Start date
+Конец периода	End date
+Поиск по расписанию	Search schedule
+Изображение PNG	PNG image
+Документ PDF	PDF document
+Через Microsoft Excel (*.xlsx)	Via Microsoft Excel (*.xlsx)
+Книга Excel (*.xlsx)	Excel workbook (*.xlsx)
+Для этого формата нужен установленный Microsoft Excel.	This format requires Microsoft Excel.
+Excel не сохранил файл. Проверьте, что приложение доступно, и повторите.	Excel could not save the file. Check that Excel is available and try again.
+Не удалось записать файл. Проверьте папку и доступ к файлу.	Could not save the file. Check the folder and file permissions.
+Проверьте синтаксис SELECT, условия и типы значений.	Check SELECT syntax, conditions and value types.
+У вашей роли нет доступа к выбранному отчёту или действию.	Your role cannot access this report or action.
+После FROM расписание можно указать фильтр, группировку или сортировку.	Use filters, grouping or sorting after FROM расписание.
+Введите один запрос SELECT к таблице «расписание».	Enter a single SELECT query over расписание.
+Укажите FROM расписание.	Use FROM расписание.
+Выполняется один запрос за раз.	Run one query at a time.
+Проверьте имена полей и команды. Доступные поля перечислены над редактором.	Check the commands and field names listed above the editor.
+После AS укажите имя столбца из букв, цифр и подчёркиваний.	After AS, use a column name with letters, digits and underscores.
+Для вычислений доступны COUNT, MIN, MAX, SUM, AVG, LOWER, UPPER и COALESCE.	Use COUNT, MIN, MAX, SUM, AVG, LOWER, UPPER or COALESCE.
+Для этой роли записи недоступны.	No records are available for this role.
+Панель расписания	Schedule dashboard
+Аналитика расписания	Schedule analytics
+Занятия по неделям	Lessons by week
+Виды занятий	Lesson types
+Часы занятий по аудиториям	Teaching hours by room
+Автообновление (30 с)	Auto-refresh (30 s)
+Все факультеты	All faculties
+За выбранный период занятий нет.	No lessons in the selected period.
+Загрузка показателей…	Loading metrics…
+Данные с {0} по {1}	Data from {0} to {1}
+Фильтры изменены. Нажмите «Обновить».	Filters changed. Select Refresh.
+Дата начала должна быть раньше даты окончания или совпадать с ней.	The start date must be on or before the end date.
+Показатели не обновились. Проверьте соединение и доступ к аналитике.	Could not refresh the metrics. Check your connection and permissions.
+Не удалось сохранить график. Проверьте выбранную папку.	Could not save the chart. Check the destination folder.
+Выберите занятие или добавьте новое.	Select or add a lesson.
+Выберите назначение.	Select an assignment.
+Начальная дата должна быть меньше или равна конечной.	The start date must be on or before the end date.
+Начало периода должно быть раньше окончания или совпадать с ним.	The start date must be on or before the end date.
+Записи не найдены.	No records found.
+Запись сохранена.	Record saved.
+Запись удалена.	Record deleted.
+Такая запись уже существует.	This record already exists.
+Выполняется запрос…	Running query…
+Загрузка…	Loading…
+Сохранение…	Saving…
+Сохранение изменений…	Saving changes…
+Проверка и сохранение…	Checking and saving…
+Недостаточно прав для этой операции.	You do not have permission for this action.
+Недостаточно прав для этой операции или выбранной группы.	Your permissions do not cover this action or group.
+Запись изменилась. Закройте форму и обновите список.	The record has changed. Close the form and refresh the list.
+Запись уже изменилась. Обновите список и повторите действие.	The record has changed. Refresh the list and try again.
+Одно из выбранных значений недоступно. Откройте форму заново.	One of the selected values is unavailable. Reopen the form.
+Запись используется в других данных. Удаление невозможно.	This record is in use and cannot be deleted.
+Не удалось выполнить операцию. Проверьте подключение.	Could not complete the action. Check your connection.
+Не удалось выполнить запрос. Проверьте подключение.	Could not run the query. Check your connection.
+Проверьте значения полей и повторите сохранение.	Check the field values and try saving again.
+Не удалось получить данные. Проверьте подключение и запрос.	Could not load data. Check your connection and query.
+Проверьте подключение.	Check your connection.
+Проверьте даты и параметры отчёта.	Check report dates and parameters.
+Факультет с таким названием уже есть.	A faculty with this name already exists.
+Введите название от 1 до 200 символов.	Enter a name between 1 and 200 characters.
+Факультет используется в других записях. Удаление невозможно.	This faculty is in use and cannot be deleted.
+Год набора должен совпадать с годом в учебном плане группы.	Enrollment year must match the group curriculum.
+Группа может быть привязана к планам только одного факультета.	A group can use curricula from one faculty.
+Найдено: {0}	Records found: {0}
+Найдено назначений: {0}	Assignments found: {0}
+Найдено занятий: {0}	Lessons found: {0}
+Строк в результате: {0}	Result rows: {0}
+Строк в результате: {0}. Показаны первые строки. Уточните фильтр для полного результата.	Result rows: {0}. Narrow the filter to get the complete result.
+Сохранено - {0}	Saved - {0}
+Заполните поле «{0}».	Complete the “{0}” field.
+В поле «{0}» укажите целое число от 1 до {1}.	Enter a whole number between 1 and {1} in “{0}”.
+В поле «{0}» допустимо до {1} символов.	“{0}” accepts up to {1} characters.
+Удалить «{0}» (код {1})?	Delete “{0}” (ID {1})?
+Удалить факультет «{0}»?	Delete the faculty “{0}”?
+Удалить занятие «{0}» {1} в {2}?	Delete “{0}” on {1} at {2}?
+факультет №{0}	faculty #{0}
+Занятий за период - {0}	Lessons in this period - {0}
+Обновлено в {0}	Updated at {0}
+Бюро расписаний	Scheduling Bureau
+Информационная система	Information system
+НГТУ	NSTU
+Система помогает вести учебные планы, составлять расписание и готовить отчёты по занятиям.	Manage curricula, build timetables and generate lesson reports.
+Автор - Крыцкий Д. А.	Author - D. A. Krytsky
+Руководство	Guide
+Начало работы	Getting started
+Настройки и справка	Settings and help
+Версия {0}	Version {0}

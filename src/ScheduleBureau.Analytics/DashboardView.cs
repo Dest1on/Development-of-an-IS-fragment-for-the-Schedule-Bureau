@@ -1,4 +1,5 @@
 using LiveChartsCore;
+using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -32,14 +33,20 @@ internal sealed class DashboardView : UserControl
     private readonly Label appliedPeriod = DesktopStyle.Caption("");
     private readonly Label summary = DesktopStyle.Caption("");
     private readonly Label status = DesktopStyle.Caption("");
-    private readonly List<Button> exportButtons = [];
+    private readonly List<Button> snapshotButtons = [];
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 30_000 };
-    private readonly CartesianChart weeksChart = new() { Name = "WeeksChart", AnimationsSpeed = TimeSpan.Zero };
+    private readonly CartesianChart weeksChart = new()
+    {
+        Name = "WeeksChart", AnimationsSpeed = TimeSpan.Zero, ZoomMode = ZoomAndPanMode.X
+    };
     private readonly PieChart kindsChart = new()
     {
         Name = "KindsChart", LegendPosition = LegendPosition.Right, AnimationsSpeed = TimeSpan.Zero
     };
-    private readonly CartesianChart roomsChart = new() { Name = "RoomsChart", AnimationsSpeed = TimeSpan.Zero };
+    private readonly CartesianChart roomsChart = new()
+    {
+        Name = "RoomsChart", AnimationsSpeed = TimeSpan.Zero, ZoomMode = ZoomAndPanMode.Y
+    };
     private readonly Panel chartArea = new()
     {
         Name = "AnalyticsChartArea", AutoScroll = true, Dock = DockStyle.Fill,
@@ -107,13 +114,15 @@ internal sealed class DashboardView : UserControl
         cards.RowStyles.Add(new(SizeType.Percent, 1));
         cards.RowStyles.Add(new(SizeType.Percent, 1));
         cards.RowStyles.Add(new(SizeType.Absolute, 0));
-        var weeks = Card("Занятия по неделям", weeksChart, "Занятия по неделям",
+        weeksChart.ContextMenuStrip = ZoomMenu(() => weeksChart.XAxes);
+        roomsChart.ContextMenuStrip = ZoomMenu(() => roomsChart.YAxes);
+        var weeks = Card("Занятия по неделям", weeksChart, "Занятия по неделям", AnalyticsSeries.Weeks,
             () => new SKCartesianChart(weeksChart));
         cards.Controls.Add(weeks, 0, 0);
         cards.SetColumnSpan(weeks, 2);
-        kindsCard = Card("Виды занятий", kindsChart, "Виды занятий", () => new SKPieChart(kindsChart));
+        kindsCard = Card("Виды занятий", kindsChart, "Виды занятий", AnalyticsSeries.Kinds, () => new SKPieChart(kindsChart));
         roomsCard = Card("Часы занятий по аудиториям", roomsChart, "Часы по аудиториям",
-            () => new SKCartesianChart(roomsChart));
+            AnalyticsSeries.Rooms, () => new SKCartesianChart(roomsChart));
         cards.Controls.Add(kindsCard, 0, 1);
         cards.Controls.Add(roomsCard, 1, 1);
         chartArea.Controls.Add(cards);
@@ -220,11 +229,11 @@ internal sealed class DashboardView : UserControl
     private void UpdateButtons()
     {
         refresh.Enabled = activeRequest is null;
-        var canExport = CanExport();
-        foreach (var button in exportButtons) { button.Enabled = canExport; }
+        var canUseSnapshot = CanUseSnapshot();
+        foreach (var button in snapshotButtons) { button.Enabled = canUseSnapshot; }
     }
 
-    private bool CanExport() => activeRequest is null && displayed is { Weeks.Count: > 0 } && appliedFilters == SelectedFilters();
+    private bool CanUseSnapshot() => activeRequest is null && displayed is { Weeks.Count: > 0 } && appliedFilters == SelectedFilters();
 
     private void Display(AnalyticsSnapshot snapshot, AnalyticsFilters filters)
     {
@@ -251,10 +260,15 @@ internal sealed class DashboardView : UserControl
         }];
         weeksChart.XAxes = [new Axis
         {
+            Name = DesktopText.Get("Неделя"), NameTextSize = textSize, NamePaint = new SolidColorPaint(axisText),
             Labels = snapshot.Weeks.Select(point => point.Label).ToArray(), LabelsRotation = snapshot.Weeks.Count > 8 ? -35 : 0,
             TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText)
         }];
-        weeksChart.YAxes = [new Axis { MinLimit = 0, MinStep = 1, TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText) }];
+        weeksChart.YAxes = [new Axis
+        {
+            Name = DesktopText.Get("Количество занятий"), NameTextSize = textSize, NamePaint = new SolidColorPaint(axisText),
+            MinLimit = 0, MinStep = 1, TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText)
+        }];
 
         kindsChart.LegendTextPaint = new SolidColorPaint(axisText);
         kindsChart.LegendTextSize = textSize;
@@ -272,9 +286,14 @@ internal sealed class DashboardView : UserControl
         }];
         roomsChart.YAxes = [new Axis
         {
+            Name = DesktopText.Get("Аудитория"), NameTextSize = textSize, NamePaint = new SolidColorPaint(axisText),
             Labels = rooms.Select(point => point.Label).ToArray(), TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText)
         }];
-        roomsChart.XAxes = [new Axis { MinLimit = 0, TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText) }];
+        roomsChart.XAxes = [new Axis
+        {
+            Name = DesktopText.Get("Часы занятий"), NameTextSize = textSize, NamePaint = new SolidColorPaint(axisText),
+            MinLimit = 0, TextSize = textSize, LabelsPaint = new SolidColorPaint(axisText)
+        }];
 
         chartArea.Visible = snapshot.Weeks.Count > 0;
         ResizeCharts();
@@ -304,7 +323,8 @@ internal sealed class DashboardView : UserControl
         if (displayed is not null) { DrawCharts(displayed); }
     }
 
-    private TableLayoutPanel Card(string title, Control chart, string fileName, Func<InMemorySkiaSharpChart> snapshot)
+    private TableLayoutPanel Card(string title, Control chart, string fileName, AnalyticsSeries series,
+        Func<InMemorySkiaSharpChart> snapshot)
     {
         var card = new TableLayoutPanel
         {
@@ -325,8 +345,14 @@ internal sealed class DashboardView : UserControl
         export.MinimumSize = new(60, 32);
         export.AccessibleName = $"Экспорт · {title}";
         export.Click += (_, _) => Export(fileName, snapshot);
-        exportButtons.Add(export);
-        card.Controls.Add(export, 1, 0);
+        var details = DesktopStyle.Button("Детали");
+        details.Name = $"AnalyticsDetails{series}";
+        details.AccessibleName = $"Детали · {title}";
+        details.Click += (_, _) => ShowDetails(title, series);
+        snapshotButtons.AddRange([export, details]);
+        var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        actions.Controls.AddRange([details, export]);
+        card.Controls.Add(actions, 1, 0);
         chart.Dock = DockStyle.Fill;
         chart.BackColor = DesktopStyle.Surface;
         card.Controls.Add(chart, 0, 1);
@@ -334,9 +360,36 @@ internal sealed class DashboardView : UserControl
         return card;
     }
 
+    private void ShowDetails(string title, AnalyticsSeries series)
+    {
+        if (!CanUseSnapshot() || displayed is not { } snapshot || appliedFilters is not { } filters) { return; }
+        var points = series switch
+        {
+            AnalyticsSeries.Weeks => snapshot.Weeks,
+            AnalyticsSeries.Kinds => snapshot.Kinds,
+            _ => snapshot.Rooms
+        };
+        if (points.Count == 0) { return; }
+        using var dialog = new AnalyticsDetailsDialog(title, series, points,
+            (key, token) => catalog.DetailsAsync(filters.From, filters.To, filters.Faculty?.Id, series, key, token));
+        DesktopStyle.ShowDialog(dialog, this);
+    }
+
+    private static ContextMenuStrip ZoomMenu(Func<IEnumerable<ICartesianAxis>> axes)
+    {
+        var menu = new ContextMenuStrip();
+        var reset = menu.Items.Add(DesktopText.Get("Сбросить масштаб"));
+        menu.Opening += (_, _) => reset.Text = DesktopText.Get("Сбросить масштаб");
+        reset.Click += (_, _) =>
+        {
+            foreach (var axis in axes()) { axis.MinLimit = axis.MaxLimit = null; }
+        };
+        return menu;
+    }
+
     private void Export(string fileName, Func<InMemorySkiaSharpChart> snapshot)
     {
-        if (!CanExport()) { return; }
+        if (!CanUseSnapshot()) { return; }
         using var dialog = new SaveFileDialog
         {
             Filter = DesktopText.Filter("Изображение PNG|*.png|Документ PDF|*.pdf"),
@@ -380,6 +433,8 @@ internal sealed class DashboardView : UserControl
         if (disposing)
         {
             timer.Dispose();
+            weeksChart.ContextMenuStrip?.Dispose();
+            roomsChart.ContextMenuStrip?.Dispose();
             DesktopStyle.AppearanceChanged -= RefreshAppearance;
             activeRequest?.Cancel();
         }

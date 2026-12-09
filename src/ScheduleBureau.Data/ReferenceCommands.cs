@@ -5,7 +5,8 @@ namespace ScheduleBureau.Data;
 
 internal static class ReferenceCommands
 {
-    public static async Task<object?> ExecuteAsync(NpgsqlCommand command, CancellationToken cancellationToken)
+    public static async Task<object?> ExecuteAsync(NpgsqlCommand command, NpgsqlDataSource source,
+        ApplicationSession session, string menu, CancellationToken cancellationToken)
     {
         try
         {
@@ -13,6 +14,7 @@ internal static class ReferenceCommands
         }
         catch (PostgresException exception)
         {
+            await PostgresAuditCatalog.RecordFailureAsync(source, session, menu, exception, cancellationToken);
             var error = exception.SqlState switch
             {
                 "22023" or "22P02" or "22003" or "22001" => ReferenceChangeError.InvalidInput,

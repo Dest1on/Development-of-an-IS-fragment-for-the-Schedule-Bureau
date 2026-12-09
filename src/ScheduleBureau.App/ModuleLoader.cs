@@ -45,6 +45,7 @@ internal static class ModuleLoader
     private static readonly IReadOnlyDictionary<string, string> SupportPages = new Dictionary<string, string>
     {
         ["account.settings"] = "SettingsPage",
+        ["account.audit"] = "AuditPage",
         ["help.guide"] = "UserGuidePage",
         ["help.about"] = "AboutPage"
     };

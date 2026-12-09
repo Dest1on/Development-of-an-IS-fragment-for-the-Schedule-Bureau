@@ -48,14 +48,14 @@ internal sealed class PostgresDirectoryCatalog(
         command.Parameters.AddWithValue(NpgsqlDbType.Text, values["Название"]!);
         command.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)values.GetValueOrDefault("Шифр") ?? DBNull.Value);
         command.Parameters.AddWithValue(NpgsqlDbType.Integer, int.Parse(values[FacultyField]!, CultureInfo.InvariantCulture));
-        return (int)(await ReferenceCommands.ExecuteAsync(command, cancellationToken))!;
+        return (int)(await ReferenceCommands.ExecuteAsync(command, dataSource, session, directoryCode, cancellationToken))!;
     }
 
     public async Task DeleteAsync(DirectoryRow existing, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand("SELECT app_api.delete_directory($1,$2,$3,$4,$5,$6)");
         AddOriginalValues(command, existing);
-        await ReferenceCommands.ExecuteAsync(command, cancellationToken);
+        await ReferenceCommands.ExecuteAsync(command, dataSource, session, directoryCode, cancellationToken);
     }
 
     private NpgsqlCommand CreateCommand(string sql)

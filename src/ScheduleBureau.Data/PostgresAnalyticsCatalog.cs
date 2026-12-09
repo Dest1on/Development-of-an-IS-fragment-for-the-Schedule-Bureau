@@ -9,11 +9,7 @@ internal sealed class PostgresAnalyticsCatalog(NpgsqlDataSource dataSource, Appl
     public async Task<AnalyticsSnapshot> LoadAsync(DateOnly from, DateOnly to, int? facultyId,
         CancellationToken cancellationToken)
     {
-        await using var command = dataSource.CreateCommand("SELECT * FROM app_api.schedule_analytics($1,$2,$3,$4)");
-        command.Parameters.AddWithValue(NpgsqlDbType.Text, session.Token);
-        command.Parameters.AddWithValue(NpgsqlDbType.Date, from);
-        command.Parameters.AddWithValue(NpgsqlDbType.Date, to);
-        command.Parameters.AddWithValue(NpgsqlDbType.Integer, (object?)facultyId ?? DBNull.Value);
+        await using var command = Command("SELECT * FROM app_api.schedule_analytics($1,$2,$3,$4)", from, to, facultyId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         var weeks = new List<AnalyticsPoint>();
         var kinds = new List<AnalyticsPoint>();
@@ -27,8 +23,35 @@ internal sealed class PostgresAnalyticsCatalog(NpgsqlDataSource dataSource, Appl
                 "rooms" => rooms,
                 _ => throw new InvalidOperationException("Unknown analytics series.")
             };
-            destination.Add(new AnalyticsPoint(reader.GetString(1), (double)reader.GetDecimal(2)));
+            var key = reader.FieldCount > 3 ? reader.GetString(3) : null;
+            destination.Add(new AnalyticsPoint(reader.GetString(1), (double)reader.GetDecimal(2), key));
         }
         return new AnalyticsSnapshot(weeks, kinds, rooms);
+    }
+
+    public async Task<IReadOnlyList<AnalyticsLesson>> DetailsAsync(DateOnly from, DateOnly to, int? facultyId,
+        AnalyticsSeries series, string key, CancellationToken cancellationToken)
+    {
+        await using var command = Command("SELECT * FROM app_api.analytics_details($1,$2,$3,$4,$5,$6)", from, to, facultyId);
+        command.Parameters.AddWithValue(NpgsqlDbType.Text, series.ToString().ToLowerInvariant());
+        command.Parameters.AddWithValue(NpgsqlDbType.Text, key);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var lessons = new List<AnalyticsLesson>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            lessons.Add(new AnalyticsLesson(reader.GetFieldValue<DateOnly>(0), reader.GetFieldValue<TimeOnly>(1),
+                reader.GetFieldValue<TimeOnly>(2), reader.GetString(3), reader.GetString(4), reader.GetString(5)));
+        }
+        return lessons;
+    }
+
+    private NpgsqlCommand Command(string sql, DateOnly from, DateOnly to, int? facultyId)
+    {
+        var command = dataSource.CreateCommand(sql);
+        command.Parameters.AddWithValue(NpgsqlDbType.Text, session.Token);
+        command.Parameters.AddWithValue(NpgsqlDbType.Date, from);
+        command.Parameters.AddWithValue(NpgsqlDbType.Date, to);
+        command.Parameters.AddWithValue(NpgsqlDbType.Integer, (object?)facultyId ?? DBNull.Value);
+        return command;
     }
 }

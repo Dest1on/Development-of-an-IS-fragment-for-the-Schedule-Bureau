@@ -13,7 +13,7 @@ DECLARE
 BEGIN
   SELECT array_agg(version ORDER BY version),max(version) INTO versions,latest FROM app.schema_migrations;
   IF current_database() <> 'schedule_bureau_course_dev'
-      OR latest IS NULL OR latest NOT BETWEEN 4 AND 14
+      OR latest IS NULL OR latest NOT BETWEEN 4 AND 17
       OR versions IS DISTINCT FROM ARRAY(SELECT generate_series(1,latest)) THEN
     RAISE EXCEPTION 'Application login requires migrations 001 through at least 004 on the development database';
   END IF;

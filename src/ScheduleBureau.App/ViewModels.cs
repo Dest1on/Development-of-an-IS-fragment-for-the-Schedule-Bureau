@@ -295,6 +295,10 @@ internal sealed class WorkspaceViewModel : ViewModel, IDisposable
                 module = ModuleLoader.LoadDocuments(documentCode);
                 context = context with { Documents = new DocumentAccess(gateway.Documents(session, documentCode), item.CanCreate) };
                 break;
+            case "account.audit":
+                module = ModuleLoader.LoadSupport(item.Code);
+                context = context with { Audit = gateway.Audit(session) };
+                break;
             case var supportCode when ModuleLoader.IsSupport(supportCode):
                 module = ModuleLoader.LoadSupport(supportCode);
                 context = context with { Support = new SupportAccess(item.CanEdit ? SaveAppearance : null) };

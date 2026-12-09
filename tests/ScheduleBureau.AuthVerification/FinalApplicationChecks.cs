@@ -101,6 +101,9 @@ internal static partial class Program
             facultyWindow.Show();
             using var faculty = await OpenDialogAsync(facultyWindow, "FacultyAddButton", "FacultyNameDialog", token);
             AssertDialogFits(faculty, "FacultyNameInput", "FacultySaveButton");
+            Assert(faculty.Controls.Find("FacultyNameInput", true).Single() is TextBox { TextLength: 0, PlaceholderText.Length: > 0 } name &&
+                faculty.ActiveControl != name,
+                "A new faculty shows an example in its empty name field");
             faculty.Close();
         }
         finally { DesktopStyle.SetAppearance(new DesktopPreferences()); }
@@ -240,6 +243,28 @@ internal static partial class Program
             DesktopStyle.SetAppearance(new DesktopPreferences());
             File.Delete(path);
         }
+    }
+
+    private static async Task VerifyAuditViewAsync()
+    {
+        var catalog = new AuditFixture();
+        using var view = await ModuleLoader.LoadSupport("account.audit").CreateViewAsync(
+            new(new FixtureCatalog(), Audit: catalog), CancellationToken.None);
+        using var window = TestWindow(view);
+        window.Show();
+        var grid = (DataGridView)view.Controls.Find("AuditGrid", true).Single();
+        Assert(grid.Rows.Count == 2 && grid.Columns.Count == 7, "The audit screen displays event metadata");
+        Fill(window, "AuditSearch", "23505");
+        Assert(grid.Rows.Count == 1 && Equals(grid.Rows[0].Cells[5].Value, "Отказ"),
+            "The audit search includes the SQL error code");
+    }
+
+    private sealed class AuditFixture : IAuditCatalog
+    {
+        public Task<IReadOnlyList<AuditEvent>> ListAsync(DateOnly from, DateOnly to, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<AuditEvent>>(
+                [new(DateTime.UtcNow, "Пользователь", "insert", "Факультеты", "123", "success", null),
+                 new(DateTime.UtcNow, "Пользователь", "operation", "Факультеты", null, "failure", "23505")]);
     }
 
     private static async Task VerifyGuideAsync(string? previewFile)
@@ -451,8 +476,8 @@ internal static partial class Program
                 var lesson = await OpenDialogAsync(shell, "LessonAdd", "LessonEditor", token);
                 var kind = (ComboBox)lesson.Controls.Find("LessonKind", true).Single();
                 kind.SelectedItem = kind.Items.OfType<LessonOption>().Single(option => option.Value == "лабораторная работа");
-                ((ComboBox)lesson.Controls.Find("LessonDiscipline", true).Single()).SelectedIndex = 0;
-                ((ComboBox)lesson.Controls.Find("LessonRoom", true).Single()).SelectedIndex = 0;
+                ChooseLessonOption(lesson, "LessonDiscipline");
+                ChooseLessonOption(lesson, "LessonRoom");
                 ((CheckedListBox)lesson.Controls.Find("LessonGroups", true).Single()).SetItemChecked(1, true);
                 ((CheckedListBox)lesson.Controls.Find("LessonTeachers", true).Single()).SetItemChecked(0, true);
                 await SaveScreenAsync(lesson, folder, "lesson", token);
@@ -553,5 +578,8 @@ internal static partial class Program
                 [new("02.11.26", 13), new("09.11.26", 18), new("16.11.26", 16), new("23.11.26", 22), new("30.11.26", 20)],
                 [new("лекция", 34), new("семинар", 25), new("лабораторная работа", 30)],
                 [new("1-201", 23), new("2-210", 18), new("2-214", 16), new("1-304", 12)]));
+
+        public Task<IReadOnlyList<AnalyticsLesson>> DetailsAsync(DateOnly from, DateOnly to, int? facultyId,
+            AnalyticsSeries series, string key, CancellationToken token) => Task.FromResult<IReadOnlyList<AnalyticsLesson>>([]);
     }
 }

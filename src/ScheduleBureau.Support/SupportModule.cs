@@ -9,6 +9,11 @@ public sealed class SupportModule(string id) : IFunctionalModule
     public Task<Control> CreateViewAsync(ModuleContext context, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (id == "account.audit")
+        {
+            return AuditView.OpenAsync(context.Audit ?? throw new InvalidOperationException("Audit catalog is missing."),
+                cancellationToken);
+        }
         return Task.FromResult<Control>(id switch
         {
             "account.settings" => new SettingsView(context.Support?.SaveAppearance),

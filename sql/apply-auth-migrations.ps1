@@ -12,7 +12,8 @@ $previousOutputEncoding=[Console]::OutputEncoding
 $migrations=@('003_application_identity.sql','004_menu_and_authorization.sql','005_analytics.sql',
     '006_faculty_crud.sql','007_faculty_directories.sql','008_normalize_faculty_titles.sql','009_resource_catalogs.sql',
     '010_study_plans.sql','011_schedule_workspace.sql','012_assignments_and_documents.sql',
-    '013_final_directories_and_calendar.sql','014_subgroups.sql')
+    '013_final_directories_and_calendar.sql','014_subgroups.sql','015_user_audit.sql',
+    '016_analytics_details.sql','017_schedule_data_corrections.sql')
 foreach ($key in 'PGPASSWORD','PGOPTIONS','PGSERVICE','PGHOSTADDR','PGCLIENTENCODING','PGCONNECT_TIMEOUT') {
     $previous[$key]=[Environment]::GetEnvironmentVariable($key,'Process')
 }
@@ -62,7 +63,8 @@ try {
         (Join-Path $root 'tests/sql/resource-catalogs-regression.sql'),
         (Join-Path $root 'tests/sql/study-schedule-regression.sql'),
         (Join-Path $root 'tests/sql/documents-regression.sql'),
-        (Join-Path $root 'tests/sql/final-requirements-regression.sql'))
+        (Join-Path $root 'tests/sql/final-requirements-regression.sql'),
+        (Join-Path $root 'tests/sql/audit-analytics-regression.sql'))
     $testArgs=@()
     foreach ($file in $files) { $testArgs+=@('-f',$file) }
     $diagnostic = Join-Path $run 'sql-diagnostics.txt'
@@ -83,7 +85,7 @@ try {
         resource_catalogs_sql=$true
         study_schedule_sql=$true
         assignments_documents_sql=$true
-        final_requirements_sql=$true
+        final_requirements_sql=$true; audit_analytics_sql=$true
     }
     $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $run 'validation.json') -Encoding UTF8
     Write-Host 'Application migrations and SQL suites completed.'

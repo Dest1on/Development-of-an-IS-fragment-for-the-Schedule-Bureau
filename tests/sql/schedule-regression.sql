@@ -145,8 +145,11 @@ BEGIN
 END $$;
 
 SELECT pg_temp.expect_error('UPDATE public."Занятие" SET "Дата"="Дата" WHERE false','42501','direct mutation guarded');
-SELECT pg_temp.assert_ok((SELECT count(*)=6 FROM public."Занятие" WHERE id IN (85,86,88,89,96,99) AND "Версия"=0),
-  'six historical lessons left intact');
+SELECT pg_temp.assert_ok((SELECT count(*)=6 FROM public."Занятие" WHERE id IN (85,86,88,89,96,99)
+    AND CASE WHEN (SELECT max(version) FROM app.schema_migrations)>=17 THEN
+      "Время окончания"-"Время начала"=CASE WHEN "Вид занятия"='лабораторная работа'
+        THEN interval '190 minutes' ELSE interval '95 minutes' END
+    ELSE "Версия"=0 END), 'six historical lessons are retained with the duration for this schema version');
 
 ROLLBACK TO SAVEPOINT schedule_regression;
 RELEASE SAVEPOINT schedule_regression;

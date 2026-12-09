@@ -81,6 +81,7 @@ internal static partial class Program
                 await VerifyScheduleAsync();
                 await VerifyDocumentsAsync();
                 await VerifyAnalyticsModuleAsync(previewFile);
+                await VerifyAuditViewAsync();
                 await VerifyPreferencesAsync();
                 await VerifyGuideAsync(previewFile);
                 await VerifyWorkspaceEmblemAsync(previewFile);
@@ -240,12 +241,14 @@ internal static partial class Program
         Click(window, "DirectorySearchButton");
 
         var recordDialog = await OpenDirectoryDialogAsync(window, token);
+        Assert(recordDialog.Controls.Find("Шифр", true).Single() is TextBox { TextLength: 0, PlaceholderText: "Например, 09.03.01" },
+            "A new specialty shows an example without entering it as data");
         Fill(recordDialog, "Название", "Новая специальность");
         Click(recordDialog, "DirectorySaveButton");
         Assert(recordDialog.Visible && grid.Rows.Count == 2, "The form requires a specialty code");
         Fill(recordDialog, "Шифр", "11.03");
         var faculty = (ComboBox)recordDialog.Controls.Find("Код факультета", true).Single();
-        faculty.SelectedIndex = 0;
+        faculty.SelectedItem = faculty.Items.OfType<DirectoryOption>().First(option => option.Value is not null);
         Click(recordDialog, "DirectorySaveButton");
         await WaitUntilAsync(() => grid.Rows.Count == 3 && grid.CurrentRow?.Tag is DirectoryRow { Id: 3 } saved
             && saved.Values["Шифр"] == "11.03" && saved.Display("Код факультета") == "Первый факультет", token,
@@ -348,7 +351,7 @@ internal static partial class Program
                 dialog.Controls.Find("Семестр", true).Single().Text == (expected?["Семестр"] ?? "1") &&
                 dialog.Controls.Find("Количество часов", true).Single().Text == (expected?["Количество часов"] ?? "18") &&
                 kind.SelectedItem is DirectoryOption option && option.Value == (expected?["Вид занятия"] ?? "лекция") &&
-                ((ComboBox)dialog.Controls.Find("Код дисциплины", true).Single()).SelectedIndex == -1,
+                ((ComboBox)dialog.Controls.Find("Код дисциплины", true).Single()).SelectedItem is DirectoryOption { Value: null },
                 "Plan defaults come from the selected position or the starter values");
             dialog.Close();
             window.Controls.Remove(plans);
@@ -458,8 +461,8 @@ internal static partial class Program
         existingLesson.Close();
         await WaitUntilAsync(() => editButton.Enabled, token, "Schedule actions are available after closing the editor");
         var lesson = await OpenDialogAsync(window, "LessonAdd", "LessonEditor", token);
-        ((ComboBox)lesson.Controls.Find("LessonDiscipline", true).Single()).SelectedIndex = 0;
-        ((ComboBox)lesson.Controls.Find("LessonRoom", true).Single()).SelectedIndex = 0;
+        ChooseLessonOption(lesson, "LessonDiscipline");
+        ChooseLessonOption(lesson, "LessonRoom");
         ((CheckedListBox)lesson.Controls.Find("LessonGroups", true).Single()).SetItemChecked(0, true);
         ((CheckedListBox)lesson.Controls.Find("LessonTeachers", true).Single()).SetItemChecked(0, true);
         Click(lesson, "LessonSave");
@@ -641,6 +644,7 @@ internal static partial class Program
                 new("2-214", 131), new("3-105", 117), new("1-101", 96), new("2-309", 92)]);
         public int Loads { get; private set; }
         public (DateOnly From, DateOnly To, int? Faculty) LastFilters { get; private set; }
+        public AnalyticsSeries? LastDetailSeries { get; private set; }
         public Task<AnalyticsSnapshot>? NextLoad { get; set; }
 
         public Task<AnalyticsSnapshot> LoadAsync(DateOnly from, DateOnly to, int? facultyId,
@@ -652,6 +656,20 @@ internal static partial class Program
             NextLoad = null;
             return next?.WaitAsync(cancellationToken) ?? Task.FromResult(Sample);
         }
+
+        public Task<IReadOnlyList<AnalyticsLesson>> DetailsAsync(DateOnly from, DateOnly to, int? facultyId,
+            AnalyticsSeries series, string key, CancellationToken cancellationToken)
+        {
+            LastDetailSeries = series;
+            return Task.FromResult<IReadOnlyList<AnalyticsLesson>>(
+                [new(from, new TimeOnly(8, 30), new TimeOnly(10, 5), "лекция", "1-201", "Алгоритмы")]);
+        }
+    }
+
+    private static void ChooseLessonOption(Form lesson, string controlName)
+    {
+        var choices = (ComboBox)lesson.Controls.Find(controlName, true).Single();
+        choices.SelectedItem = choices.Items.OfType<LessonOption>().First(option => option.Value.Length > 0);
     }
 
     private static async Task VerifyAnalyticsModuleAsync(string? previewFile)
@@ -704,6 +722,24 @@ internal static partial class Program
         var rooms = (CartesianChart)dashboard.Controls.Find("RoomsChart", true).Single();
         Assert(weeks.Series.Count() == 1 && kinds.Series.Count() == 3 && rooms.Series.Count() == 1,
             "All three charts received fixture data");
+        Assert(weeks.XAxes.Single().Name == "Неделя" && weeks.YAxes.Single().Name == "Количество занятий" &&
+            rooms.XAxes.Single().Name == "Часы занятий" && rooms.YAxes.Single().Name == "Аудитория",
+            "Both Cartesian charts label their axes");
+        Assert(weeks.ZoomMode == LiveChartsCore.Measure.ZoomAndPanMode.X &&
+            rooms.ZoomMode == LiveChartsCore.Measure.ZoomAndPanMode.Y, "Both categorical axes allow zooming");
+        weeks.XAxes.Single().MinLimit = 1;
+        weeks.XAxes.Single().MaxLimit = 4;
+        weeks.ContextMenuStrip!.Items[0].PerformClick();
+        Assert(weeks.XAxes.Single().MinLimit is null && weeks.XAxes.Single().MaxLimit is null, "Zoom resets to the full range");
+        using (var detailsDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(4)))
+        {
+            var details = await OpenDialogAsync(form, "AnalyticsDetailsKinds", "AnalyticsDetails", detailsDeadline.Token);
+            var rows = (DataGridView)details.Controls.Find("AnalyticsDetailGrid", true).Single();
+            await WaitUntilAsync(() => catalog.LastDetailSeries == AnalyticsSeries.Kinds && rows.Rows.Count == 1 &&
+                Equals(rows.Rows[0].Cells[3].Value, "Алгоритмы"), detailsDeadline.Token,
+                "The breakdown lists the selected category's lessons");
+            details.Close();
+        }
         AssertPng(stream => new SKCartesianChart(weeks).SaveImage(stream));
         AssertPng(stream => new SKPieChart(kinds).SaveImage(stream));
         AssertPng(stream => new SKCartesianChart(rooms).SaveImage(stream));
@@ -780,7 +816,7 @@ internal static partial class Program
             WITH applied AS (
                 SELECT max(version) AS latest,array_agg(version ORDER BY version) AS versions FROM app.schema_migrations
             )
-            SELECT current_database()='schedule_bureau_course_dev' AND latest BETWEEN 4 AND 14
+            SELECT current_database()='schedule_bureau_course_dev' AND latest BETWEEN 4 AND 17
                 AND versions=ARRAY(SELECT generate_series(1,latest)) FROM applied
             """);
         Assert(await command.ExecuteScalarAsync(token) is true, "Only an up-to-date development database can be used");

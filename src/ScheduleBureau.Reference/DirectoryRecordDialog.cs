@@ -65,7 +65,8 @@ internal sealed class DirectoryRecordDialog : Form
         AcceptButton = save;
         CancelButton = cancel;
         save.Click += (_, _) => Save();
-        Shown += (_, _) => inputs.Values.First().Focus();
+        var firstInput = inputs.Values.First();
+        ActiveControl = existing is null && firstInput is TextBox { TextLength: 0 } ? save : firstInput;
     }
 
     private static ComboBox ChoiceInput(DirectoryField field, string? value, IReadOnlyList<DirectoryOption> options)
@@ -74,15 +75,22 @@ internal sealed class DirectoryRecordDialog : Form
         {
             DropDownStyle = ComboBoxStyle.DropDownList, DisplayMember = nameof(DirectoryOption.Label), DropDownWidth = 680
         };
-        if (!field.Required) { input.Items.Add(new DirectoryOption(null, "-")); }
+        if (!field.Required || options.Count != 1)
+        {
+            input.Items.Add(new DirectoryOption(null, DesktopText.Get(field.Required ? "Выберите из списка" : "Не указано")));
+        }
         input.Items.AddRange(options.ToArray());
         var option = input.Items.OfType<DirectoryOption>().FirstOrDefault(item => item.Value == value);
-        input.SelectedItem = option ?? (input.Items.Count == 1 ? input.Items[0] : null);
+        input.SelectedItem = option ?? input.Items[0];
         return input;
     }
 
     private static TextBox TextInput(DirectoryField field, string value) =>
-        new() { Text = value, MaxLength = field.Kind == DirectoryFieldKind.Number ? 10 : field.Limit * 2 };
+        new()
+        {
+            Text = value, MaxLength = field.Kind == DirectoryFieldKind.Number ? 10 : field.Limit * 2,
+            PlaceholderText = field.Placeholder ?? (field.Kind == DirectoryFieldKind.Number ? "Введите целое число" : "Введите название")
+        };
 
     private void Save()
     {

@@ -88,7 +88,11 @@ internal sealed class PostgresDocumentCatalog(NpgsqlDataSource dataSource, Appli
         await using var command = dataSource.CreateCommand("SELECT app_api.authorize_document_export($1,$2)");
         BindSession(command, includeCode: true);
         try { await command.ExecuteNonQueryAsync(token); }
-        catch (PostgresException problem) { throw Explain(problem); }
+        catch (PostgresException problem)
+        {
+            await PostgresAuditCatalog.RecordFailureAsync(dataSource, session, code, problem, token);
+            throw Explain(problem);
+        }
     }
 
     private void BindSession(NpgsqlCommand command, bool includeCode)
@@ -97,7 +101,7 @@ internal sealed class PostgresDocumentCatalog(NpgsqlDataSource dataSource, Appli
         if (includeCode) { command.Parameters.AddWithValue(NpgsqlDbType.Text, code); }
     }
 
-    private static async Task<DocumentResult> ReadResultAsync(NpgsqlCommand command,
+    private async Task<DocumentResult> ReadResultAsync(NpgsqlCommand command,
         IReadOnlyList<string>? headings, CancellationToken token)
     {
         try
@@ -116,7 +120,11 @@ internal sealed class PostgresDocumentCatalog(NpgsqlDataSource dataSource, Appli
             var truncated = rows.Count == PreviewLimit && await reader.ReadAsync(token);
             return new DocumentResult(columns, rows, truncated) { SortKeys = sortKeys };
         }
-        catch (PostgresException problem) { throw Explain(problem); }
+        catch (PostgresException problem)
+        {
+            await PostgresAuditCatalog.RecordFailureAsync(dataSource, session, code, problem, token);
+            throw Explain(problem);
+        }
     }
 
     private static string Format(object value) => value switch

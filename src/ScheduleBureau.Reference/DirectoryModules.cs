@@ -16,7 +16,7 @@ internal enum DirectoryFieldKind { Text, Number, Choice, Display }
 
 internal sealed record DirectoryField(string Key, DirectoryFieldKind Kind = DirectoryFieldKind.Text,
     string? Caption = null, int Limit = 200, bool Required = true, int Width = 0,
-    string? DefaultValue = null, bool CopyFromSelected = false)
+    string? DefaultValue = null, bool CopyFromSelected = false, string? Placeholder = null)
 {
     public string Title => Caption ?? Key;
 }
@@ -26,29 +26,34 @@ internal sealed record DirectoryDefinition(string Title, IReadOnlyList<Directory
     public static DirectoryDefinition For(string code) => code switch
     {
         "reference.departments" => new("Кафедры",
-            [new("Название"), new("Код факультета", DirectoryFieldKind.Choice, "Факультет", CopyFromSelected: true)]),
+            [new("Название", Placeholder: "Например, Вычислительная техника"),
+             new("Код факультета", DirectoryFieldKind.Choice, "Факультет", CopyFromSelected: true)]),
         "reference.specialties" => new("Специальности",
-            [new("Шифр", Limit: 30, Width: 130), new("Название"),
+            [new("Шифр", Limit: 30, Width: 130, Placeholder: "Например, 09.03.01"),
+             new("Название", Placeholder: "Например, Информатика и вычислительная техника"),
              new("Код факультета", DirectoryFieldKind.Choice, "Факультет", CopyFromSelected: true)]),
         "reference.groups" => new("Учебные группы",
-            [new("Шифр группы", Limit: 30),
+            [new("Шифр группы", Limit: 30, Placeholder: "Например, АВТ-612"),
              new("Год набора", DirectoryFieldKind.Number, Limit: 9999, Width: 115, DefaultValue: CurrentYear()),
-             new("Количество студентов", DirectoryFieldKind.Number, "Студентов", Limit: short.MaxValue, Width: 115),
+             new("Количество студентов", DirectoryFieldKind.Number, "Студентов", Limit: short.MaxValue, Width: 115,
+                 Placeholder: "Например, 25"),
              new("Факультет", DirectoryFieldKind.Display)]),
         "reference.teachers" => new("Преподаватели",
-            [new("Фамилия", Limit: 100), new("Имя", Limit: 100), new("Отчество", Limit: 100, Required: false),
+            [new("Фамилия", Limit: 100, Placeholder: "Например, Иванов"),
+             new("Имя", Limit: 100, Placeholder: "Например, Иван"),
+             new("Отчество", Limit: 100, Required: false, Placeholder: "При наличии"),
              new("Учёное звание", DirectoryFieldKind.Choice, Required: false),
              new("Код кафедры", DirectoryFieldKind.Choice, "Кафедра"),
              new("Код должности", DirectoryFieldKind.Choice, "Должность")]),
-        "reference.disciplines" => Named("Дисциплины"),
+        "reference.disciplines" => Named("Дисциплины", "Например, Базы данных"),
         "reference.rooms" => new("Аудитории",
-            [new("Шифр аудитории", Limit: 30, Width: 160),
+            [new("Шифр аудитории", Limit: 30, Width: 160, Placeholder: "Например, 1-204"),
              new("Количество посадочных мест", DirectoryFieldKind.Number, "Мест", Limit: short.MaxValue, Width: 105,
                  DefaultValue: "30"),
              new("Назначение", DefaultValue: "Учебная аудитория")]),
-        "reference.positions" => Named("Должности"),
-        "reference.degrees" => Named("Учёные степени"),
-        "reference.control-forms" => Named("Формы контроля"),
+        "reference.positions" => Named("Должности", "Например, Доцент"),
+        "reference.degrees" => Named("Учёные степени", "Например, Кандидат технических наук"),
+        "reference.control-forms" => Named("Формы контроля", "Например, Экзамен"),
         "reference.study-plans" => new("Учебные планы",
             [new("Код дисциплины", DirectoryFieldKind.Choice, "Дисциплина"),
              new("Код специальности", DirectoryFieldKind.Choice, "Специальность"),
@@ -74,7 +79,8 @@ internal sealed record DirectoryDefinition(string Title, IReadOnlyList<Directory
         _ => throw new ArgumentOutOfRangeException(nameof(code))
     };
 
-    private static DirectoryDefinition Named(string title) => new(title, [new("Название")]);
+    private static DirectoryDefinition Named(string title, string example) =>
+        new(title, [new("Название", Placeholder: example)]);
 
     private static string CurrentYear() => DateTime.Today.Year.ToString(CultureInfo.InvariantCulture);
 }

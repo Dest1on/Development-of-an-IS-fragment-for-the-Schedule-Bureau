@@ -10,13 +10,13 @@ internal sealed class PostgresFacultyEditor(NpgsqlDataSource dataSource, Applica
     {
         await using var command = CreateCommand("SELECT app_api.save_faculty($1,$2,$3,$4)", existing);
         command.Parameters.AddWithValue(NpgsqlDbType.Text, name);
-        return (int)(await ReferenceCommands.ExecuteAsync(command, cancellationToken))!;
+        return (int)(await ReferenceCommands.ExecuteAsync(command, dataSource, session, "reference.faculties", cancellationToken))!;
     }
 
     public async Task DeleteAsync(FacultyRow existing, CancellationToken cancellationToken)
     {
         await using var command = CreateCommand("SELECT app_api.delete_faculty($1,$2,$3)", existing);
-        await ReferenceCommands.ExecuteAsync(command, cancellationToken);
+        await ReferenceCommands.ExecuteAsync(command, dataSource, session, "reference.faculties", cancellationToken);
     }
 
     private NpgsqlCommand CreateCommand(string sql, FacultyRow? existing)

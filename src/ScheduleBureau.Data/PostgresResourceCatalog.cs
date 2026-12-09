@@ -50,7 +50,7 @@ internal sealed class PostgresResourceCatalog(
         command.Parameters.AddWithValue(NpgsqlDbType.Integer, (object?)existing?.Id ?? DBNull.Value);
         command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, existing is null ? DBNull.Value : JsonSerializer.Serialize(existing.Values));
         command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, values is null ? DBNull.Value : JsonSerializer.Serialize(values));
-        return (int)(await ReferenceCommands.ExecuteAsync(command, cancellationToken))!;
+        return (int)(await ReferenceCommands.ExecuteAsync(command, dataSource, session, code, cancellationToken))!;
     }
 
     private NpgsqlCommand CreateCommand(string sql)

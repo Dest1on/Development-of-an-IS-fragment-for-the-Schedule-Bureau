@@ -118,6 +118,7 @@ public sealed class PostgresApplicationGateway : IAsyncDisposable
     }
 
     public IAnalyticsCatalog Analytics(ApplicationSession session) => new PostgresAnalyticsCatalog(source, session);
+    public IAuditCatalog Audit(ApplicationSession session) => new PostgresAuditCatalog(source, session);
     public IScheduleCatalog Schedule(ApplicationSession session) => new PostgresScheduleCatalog(source, session);
     public IDocumentCatalog Documents(ApplicationSession session, string code) => new PostgresDocumentCatalog(source, session, code);
     public IDirectoryCatalog Directory(ApplicationSession session, string code) => code switch

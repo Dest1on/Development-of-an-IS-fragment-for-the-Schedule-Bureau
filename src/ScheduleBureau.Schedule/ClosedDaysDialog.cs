@@ -8,7 +8,7 @@ internal sealed class ClosedDaysDialog : Form
     private readonly CancellationToken token;
     private readonly DataGridView grid = DesktopStyle.Grid();
     private readonly DateTimePicker date = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy", Width = 125 };
-    private readonly TextBox reason = new() { Width = 250, MaxLength = 160, PlaceholderText = "Причина" };
+    private readonly TextBox reason = new() { Width = 250, MaxLength = 160, PlaceholderText = "Например, праздничный день" };
     private readonly Label status = DesktopStyle.Caption("");
     private readonly Button save = DesktopStyle.Button("Сохранить", primary: true);
     private readonly Button remove = DesktopStyle.Button("Снять ограничение");

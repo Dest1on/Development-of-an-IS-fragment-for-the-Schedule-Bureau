@@ -296,3 +296,53 @@ Excel не сохранил файл. Проверьте, что приложе�
 Начало работы	Getting started
 Настройки и справка	Settings and help
 Версия {0}	Version {0}
+Например, Вычислительная техника	For example, Computer Engineering
+Например, 09.03.01	For example, 09.03.01
+Например, Информатика и вычислительная техника	For example, Computer Science and Engineering
+Например, АВТ-612	For example, AVT-612
+Например, 25	For example, 25
+Например, Иванов	For example, Ivanov
+Например, Иван	For example, Ivan
+При наличии	If applicable
+Например, Базы данных	For example, Databases
+Например, 1-204	For example, 1-204
+Например, Доцент	For example, Associate Professor
+Например, Кандидат технических наук	For example, PhD in Engineering
+Например, Экзамен	For example, Exam
+Выберите из списка	Choose from the list
+Не указано	Not specified
+Введите целое число	Enter a whole number
+Введите название	Enter a name
+Например, Радиотехнический факультет	For example, Faculty of Radio Engineering
+Например, праздничный день	For example, a public holiday
+Неделя	Week
+Количество занятий	Number of lessons
+Часы занятий	Lesson hours
+Детали	Details
+Сбросить масштаб	Reset zoom
+Детализация	Details
+Не удалось загрузить детализацию.	Unable to load lesson details.
+Показано 500 занятий. Сузьте период для полного списка.	Showing 500 lessons. Narrow the date range to see the full list.
+Занятий - {0}	Lessons - {0}
+Журнал действий	Activity log
+Время события	Time
+Пользователь	User
+Действие	Action
+Объект	Object
+Ключ записи	Record key
+Результат	Result
+Код ошибки	Error code
+Неизвестный пользователь	Unknown user
+Система	System
+Удаление	Delete
+Запрос экспорта	Export request
+Попытка операции	Operation attempt
+Успешно	Success
+Отказ	Failed
+Учётная запись	Account
+Не удалось обновить журнал действий.	Unable to refresh the activity log.
+За выбранный период события не найдены.	No events found for the selected period.
+Показано до 1000 последних событий. Для ранних событий сузьте период.	Showing up to 1,000 recent events. Filter by date to see earlier events.
+Событий - {0}	Events - {0}
+Выберите дисциплину	Choose a subject
+Выберите аудиторию	Choose a room

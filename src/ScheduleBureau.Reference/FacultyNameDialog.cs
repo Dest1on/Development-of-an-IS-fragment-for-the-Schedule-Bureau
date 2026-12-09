@@ -8,7 +8,7 @@ internal sealed class FacultyNameDialog : Form
     private readonly TextBox nameInput = new()
     {
         Name = "FacultyNameInput", AccessibleName = "Название факультета", Dock = DockStyle.Top,
-        MaxLength = 400, Margin = new(0, 0, 0, 10)
+        MaxLength = 400, Margin = new(0, 0, 0, 10), PlaceholderText = "Например, Радиотехнический факультет"
     };
     private readonly Label error = DesktopStyle.Caption("");
     public string FacultyName { get; private set; } = "";
@@ -51,7 +51,7 @@ internal sealed class FacultyNameDialog : Form
         AcceptButton = save;
         CancelButton = cancel;
         save.Click += (_, _) => Save();
-        Shown += (_, _) => nameInput.Focus();
+        ActiveControl = existing is null ? save : nameInput;
     }
 
     private void Save()

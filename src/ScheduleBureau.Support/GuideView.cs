@@ -112,12 +112,14 @@ internal sealed class GuideView : UserControl
             [
                 "Выберите «Панель расписания» в меню «Аналитика». Укажите начало и конец периода. Администратор может выбрать факультет.",
                 "Нажмите «Обновить», чтобы применить фильтры и загрузить три графика. При включённом автообновлении данные запрашиваются каждые 30 секунд. В узком окне прокрутите вниз, чтобы увидеть остальные графики.",
+                "Нажмите «Детали» и выберите неделю, вид занятия или аудиторию, чтобы увидеть строки расписания. Колесо мыши меняет масштаб столбчатых графиков. В меню правой кнопки есть «Сбросить масштаб».",
                 "Нажмите «Экспорт» у нужного графика и выберите формат и папку. Если графики пусты, проверьте период и права просмотра."
             ]),
             new("Analytics", "Schedule dashboard charts",
             [
                 "Choose Schedule dashboard from the Analytics menu. Choose the start and end dates. Administrators can filter by faculty.",
                 "Select Refresh to apply the filters and load all three charts. Turning on Auto-refresh reloads the data every 30 seconds. In a narrow window, scroll down to see the charts in order.",
+                "Choose Details and select a week, lesson type or room to view the timetable entries. Use the mouse wheel to zoom bar charts. Right-click a chart and choose Reset zoom to restore the full range.",
                 "Choose Export on a chart to select a format and folder. If the charts are empty, check the selected dates and your access."
             ])),
         new("settings",

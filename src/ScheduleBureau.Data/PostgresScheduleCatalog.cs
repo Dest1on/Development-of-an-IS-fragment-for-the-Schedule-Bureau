@@ -118,11 +118,12 @@ internal sealed class PostgresScheduleCatalog(NpgsqlDataSource dataSource, Appli
         return command;
     }
 
-    private static async Task<object?> ExecuteAsync(NpgsqlCommand command, CancellationToken token)
+    private async Task<object?> ExecuteAsync(NpgsqlCommand command, CancellationToken token)
     {
         try { return await command.ExecuteScalarAsync(token); }
         catch (PostgresException problem)
         {
+            await PostgresAuditCatalog.RecordFailureAsync(dataSource, session, "schedule.lessons", problem, token);
             var message = problem.SqlState switch
             {
                 "23P01" when problem.MessageText.StartsWith("The term", StringComparison.Ordinal) =>

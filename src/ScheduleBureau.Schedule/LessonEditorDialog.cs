@@ -42,9 +42,9 @@ internal sealed class LessonEditorDialog : Form
         day.Value = (existing?.Day ?? suggestedDay).ToDateTime(TimeOnly.MinValue);
         start.Value = DateOnly.FromDateTime(DateTime.Today).ToDateTime(existing?.Start ?? new TimeOnly(8, 30));
         end.Value = DateOnly.FromDateTime(DateTime.Today).ToDateTime(existing?.End ?? new TimeOnly(10, 5));
-        FillChoice(discipline, options, "discipline", IdText(existing?.DisciplineId));
+        FillChoice(discipline, options, "discipline", IdText(existing?.DisciplineId), "Выберите дисциплину");
         FillChoice(kind, options, "kind", existing?.Kind ?? "лекция");
-        FillChoice(room, options, "room", IdText(existing?.RoomId));
+        FillChoice(room, options, "room", IdText(existing?.RoomId), "Выберите аудиторию");
         groups = new AssignmentPicker(options, "group", existing?.GroupIds ?? [], access.Groups,
             existing?.Kind == "лабораторная работа", existing?.GroupParts);
         teachers = new AssignmentPicker(options, "teacher", existing?.TeacherIds ?? [], access.Teachers);
@@ -122,8 +122,8 @@ internal sealed class LessonEditorDialog : Form
         var endsAt = TimeOnly.FromDateTime(end.Value);
         var selectedGroups = groups.SelectedIds();
         var selectedTeachers = teachers.SelectedIds();
-        if (discipline.SelectedItem is not LessonOption selectedDiscipline ||
-            room.SelectedItem is not LessonOption selectedRoom || kind.SelectedItem is not LessonOption selectedKind)
+        if (discipline.SelectedItem is not LessonOption { Value.Length: > 0 } selectedDiscipline ||
+            room.SelectedItem is not LessonOption { Value.Length: > 0 } selectedRoom || kind.SelectedItem is not LessonOption selectedKind)
         {
             error.Text = "Выберите дисциплину, вид занятия и аудиторию.";
             return;
@@ -157,11 +157,19 @@ internal sealed class LessonEditorDialog : Form
         if (suggested.Date == start.Value.Date) { end.Value = suggested; }
     }
 
-    private static void FillChoice(ComboBox input, IReadOnlyList<LessonOption> options, string field, string? value)
+    private static void FillChoice(ComboBox input, IReadOnlyList<LessonOption> options, string field, string? value,
+        string? hint = null)
     {
         var choices = options.Where(option => option.Field == field).ToArray();
         input.Items.AddRange(choices);
-        input.SelectedItem = choices.FirstOrDefault(option => option.Value == value);
+        if (choices.FirstOrDefault(option => option.Value == value) is { } selected) { input.SelectedItem = selected; }
+        else if (choices.Length == 1) { input.SelectedItem = choices[0]; }
+        else if (hint is not null)
+        {
+            var prompt = new LessonOption(field, "", DesktopText.Get(hint));
+            input.Items.Insert(0, prompt);
+            input.SelectedItem = prompt;
+        }
     }
 
     private static int ParseId(LessonOption option) => int.Parse(option.Value, CultureInfo.InvariantCulture);

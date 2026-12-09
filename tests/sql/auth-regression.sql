@@ -17,6 +17,7 @@ DECLARE
   teacher_record integer := -8901;
   total_faculties integer := (SELECT count(*) FROM public."Факультет");
   document_menu_count integer := (SELECT count(*) FROM app.menu_items WHERE code='documents.sql');
+  audit_menu_count integer := (SELECT count(*) FROM app.menu_items WHERE code='account.audit');
   admin_menu_count integer;
 BEGIN
   PERFORM app.provision_user('a'||suffix,'Admin fixture',pass,'administrator',NULL,NULL,false);
@@ -33,8 +34,8 @@ BEGIN
     RAISE EXCEPTION 'Passwords must use distinct salts and hashes';
   END IF;
   IF (SELECT count(*) FROM app.menu_items WHERE parent_id IS NULL)<>6
-    OR (SELECT count(*) FROM app.menu_items WHERE parent_id IS NOT NULL)<>28+document_menu_count
-    OR (SELECT count(*) FROM app.role_menu_permissions)<>112+4*document_menu_count THEN
+    OR (SELECT count(*) FROM app.menu_items WHERE parent_id IS NOT NULL)<>28+document_menu_count+audit_menu_count
+    OR (SELECT count(*) FROM app.role_menu_permissions)<>112+4*document_menu_count+audit_menu_count THEN
     RAISE EXCEPTION 'The approved menu and rights matrix were not seeded';
   END IF;
 
@@ -78,7 +79,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO admin_menu_count FROM app_api.get_menu(a) WHERE parent_id IS NOT NULL;
-  IF admin_menu_count<>27+document_menu_count
+  IF admin_menu_count<>27+document_menu_count+audit_menu_count
      OR NOT EXISTS (SELECT FROM app_api.get_menu(a) WHERE code='reference.faculties' AND can_delete)
      OR EXISTS (SELECT FROM app_api.get_menu(i) WHERE code='reference.faculties' AND (can_create OR can_edit OR can_delete))
      OR NOT EXISTS (SELECT FROM app_api.get_menu(i) WHERE code='schedule.lessons' AND can_create AND can_edit AND NOT can_delete)
